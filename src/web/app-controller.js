@@ -218,12 +218,28 @@ export class Entry4App {
     }, 50);
   }
 
+  notifyAutoJb4(eventName) {
+    if (!this.autoMode) return;
+    const stamp = Date.now();
+    try {
+      const img = new Image();
+      img.src = `https://autojb4-${eventName}.playstation.net/${stamp}.png`;
+    } catch (e) {}
+    try {
+      fetch(`https://manuals.playstation.net/__autojb4/${eventName}?t=${stamp}`, {
+        mode: "no-cors",
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
   async startChain() {
     if (!this.canLaunch) {
       this.isRunning = false;
       this.updateAvailabilityUI();
       return;
     }
+    this.notifyAutoJb4("start");
     const ui = {
       setStatus: (title, detail, pct) => this.setStatus(title, detail, pct),
       log: (tag, detail) => this.log(tag, detail),
@@ -258,9 +274,11 @@ export class Entry4App {
     if (success) {
       this.el.btnLaunch.textContent = "re-run";
       this.setStatus("jailbreak complete", (message || `${this.activePayload} active.`).toLowerCase(), 100);
+      this.notifyAutoJb4("done");
     } else {
       this.el.btnLaunch.textContent = "retry";
       this.setStatus("try again", "restart your browser and try a few more times. if it still doesn't work, restart your console.", 100);
+      this.notifyAutoJb4("fail");
     }
   }
 }
