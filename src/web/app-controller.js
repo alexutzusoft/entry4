@@ -13,6 +13,9 @@ export class Entry4App {
   constructor() {
     this.isRunning = false;
     this.isWarmedUp = false;
+    this.hasAutoTriggered = false;
+    const path = window.location.pathname;
+    this.autoMode = document.body.dataset.auto === "1" || path === "/auto" || path === "/auto/";
     this.warmupStart = Date.now();
     this.warmupTimer = null;
     this.payloads = { "13.02-13.52": "entry4", "14.02": "entry4d" };
@@ -94,6 +97,8 @@ export class Entry4App {
   }
 
   setupListeners() {
+    if (this.autoMode) return;
+
     this.el.payloadMeta.addEventListener("click", () => {
       if (!this.isRunning) this.togglePayload();
     });
@@ -155,7 +160,18 @@ export class Entry4App {
       return;
     }
     if (!this.isWarmedUp) {
-      this.setStatus("warming up", "waiting for the page to settle... press launch when ready.", 0);
+      this.setStatus(
+        "warming up",
+        this.autoMode ? "waiting for the page to settle..." : "waiting for the page to settle... press launch when ready.",
+        0
+      );
+      return;
+    }
+    if (this.autoMode) {
+      if (!this.hasAutoTriggered) {
+        this.hasAutoTriggered = true;
+        this.handleLaunch(1000);
+      }
       return;
     }
     this.el.stateTitle.textContent = "ready";
@@ -170,7 +186,7 @@ export class Entry4App {
     this.view.toggleLog();
   }
 
-  handleLaunch() {
+  handleLaunch(waitTimeMs = 2000) {
     if (this.isRunning) return;
     if (!this.isWarmedUp || !this.canLaunch) {
       this.updateAvailabilityUI();
@@ -180,11 +196,10 @@ export class Entry4App {
     this.el.btnLaunch.disabled = true;
     this.updatePayloadUI();
 
-    // 2-second mandatory wait
-    const waitTimeMs = 2000;
     const startTime = Date.now();
+    const waitSec = (waitTimeMs / 1000).toFixed(waitTimeMs % 1000 === 0 ? 0 : 1);
 
-    this.setStatus("arming", `waiting 2 seconds (${this.activePayload})...`, 2);
+    this.setStatus("arming", `waiting ${waitSec}s (${this.activePayload})...`, 2);
 
     this.countdownTimer = setInterval(() => {
       const elapsed = Date.now() - startTime;

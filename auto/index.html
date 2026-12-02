@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="/">
+  <title>Entry4 · auto</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon-tab.svg">
+  <link rel="stylesheet" href="assets/styles/main.css">
+</head>
+
+<body data-auto="1">
+  <header>
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="assets/icons/favicon.svg" width="16" height="17" alt="">
+      </span>
+      <span>Entry4</span>
+    </div>
+    <div class="header-meta">
+      <span id="firmware-toggle">[version] 13.02-13.52</span>
+      <span>&middot;</span>
+      <span id="payload-meta">[payload] entry4</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div id="state-title" class="state-title">warming up</div>
+      <div id="state-detail" class="state-detail">waiting for the page to settle...</div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="action-row">
+        <span id="btn-launch" hidden></span>
+        <span id="progress-text" class="subtext" hidden>0%</span>
+      </div>
+
+      <div class="log-section">
+        <span id="log-toggle" hidden></span>
+        <div id="log-box" class="log-box open"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="src/web/bootstrap.js"></script>
+</body>
+
+</html>
